@@ -43,7 +43,7 @@ Additionally, include a date table.
 
 There are several tools online you can use, I'd recommend [Draw.io](https://www.drawio.com/) or [LucidChart](https://www.lucidchart.com/pages/).
 
-**HINT:** You do not need to create any data for this prompt. This is a logical model (ERD) only. 
+**HINT:** You do not need to create any data for this prompt. This is a logical model (ERD) only.
 
 #### Prompt 2
 We want to create employee shifts, splitting up the day into morning and evening. Add this to the ERD.
@@ -54,7 +54,22 @@ The store wants to keep customer addresses. Propose two architectures for the CU
 **HINT:** search type 1 vs type 2 slowly changing dimensions. 
 
 ```
-Your answer...
+### Type 1 Overwrite
+In a Type 1 Slowly Changing Dimension (SCD), the new information simply overwrites the old information. No history is kept.
+
+- Table: `CUSTOMER_ADDRESS`
+- Columns: customer_id (PK), address_line1, city, state, zip_code
+- When a customer moves, we update the address_line1, city, etc., in the existing row for that customer_id. The old address is lost.
+
+### Type 2 Retain History
+In a Type 2 SCD, a new record is added to the table to represent the new information. The old record is marked as inactive or has an end date applied, preserving the history.
+
+**Architecture:**
+- Table: `CUSTOMER_ADDRESS`
+- Columns: `address_id (PK), customer_id (FK), address_line1, city, state, zip_code, effective_start_date, effective_end_date, is_current`
+- When a customer moves:
+    1. The existing row is updated: effective_end_date is set to yesterday, and is_current` is set to false.
+    2. A new row (new address) is inserted: effective_start_date is set to today, effective_end_date is NULL (or future date), and `is_current` is set to true.
 ```
 
 ***
